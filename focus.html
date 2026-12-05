@@ -59,7 +59,7 @@ textarea{width:100%;height:70px;background:var(--card);color:var(--text);border:
 <body>
 <div class="w">
   <div class="wt">🎯 Focus Room</div>
-  <div class="wd">Pomodoro 25/5 with 4 rounds, a long break after 4, and built-in ambient sound (rain, ocean, brown noise). No other site needed.</div>
+  <div class="wd">Pomodoro 25/5 with 4 rounds, a long break after 4, and built-in ambient sound (rain, ocean, calm meditation tone). No other site needed.</div>
   <div class="row" style="justify-content:space-between;margin-bottom:10px">
     <div><div class="big" id="fT">25:00</div><div class="dots" id="fD"><span></span><span></span><span></span><span></span></div></div>
     <div class="row" style="flex-direction:column;align-items:stretch">
@@ -67,7 +67,7 @@ textarea{width:100%;height:70px;background:var(--card);color:var(--text);border:
     </div>
   </div>
   <div class="row"><span style="color:var(--muted);font-size:12px">Sound:</span>
-    <button class="btn snd" data-s="rain">🌧 Rain</button><button class="btn snd" data-s="ocean">🌊 Ocean</button><button class="btn snd" data-s="brown">🟤 Brown</button><button class="btn snd" data-s="off">Off</button></div>
+    <button class="btn snd" data-s="rain">🌧 Rain</button><button class="btn snd" data-s="ocean">🌊 Ocean</button><button class="btn snd" data-s="calm">🧘 Calm</button><button class="btn snd" data-s="off">Off</button></div>
 </div>
 <script>
 const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,"0");
@@ -82,14 +82,33 @@ const fShow=()=>{$("fT").textContent=pad(Math.floor(fS/60))+":"+pad(fS%60);[...$
 $("fGo").onclick=()=>{if(fRun){clearInterval(fRun);fRun=null;$("fGo").textContent="Resume";return}$("fGo").textContent="Pause";
  fRun=setInterval(()=>{fS--;if(fS<0){bell();if(fWork){fRound++;fWork=false;fS=fRound%4===0?900:300}else{fWork=true;fS=1500;if(fRound>=4)fRound=0}}fShow()},1000)};
 $("fRe").onclick=()=>{clearInterval(fRun);fRun=null;fS=1500;fWork=true;fRound=0;$("fGo").textContent="Start";fShow()};fShow();
-let src=null,lfo=null;
-function noise(kind){const c=ac(),len=c.sampleRate*4,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let last=0;
- for(let i=0;i<len;i++){const w=Math.random()*2-1;if(kind==="brown"){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w*.4}
- const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();const g=c.createGain();g.gain.value=.5;
- if(kind==="rain"){f.type="highpass";f.frequency.value=900}else if(kind==="ocean"){f.type="lowpass";f.frequency.value=500;
-  lfo=c.createOscillator();lfo.frequency.value=.12;const lg=c.createGain();lg.gain.value=.4;lfo.connect(lg).connect(g.gain);lfo.start()}else{f.type="lowpass";f.frequency.value=1200}
- s.connect(f).connect(g).connect(c.destination);s.start();return s}
-document.querySelectorAll(".snd").forEach(b=>b.onclick=()=>{if(src){src.stop();src=null}if(lfo){lfo.stop();lfo=null}
+let src=null,lfo=null,mg=null;
+function noise(kind){const c=ac();if(c.state==="suspended")c.resume();const R=c.sampleRate;
+ const secs=kind==="ocean"?20:kind==="calm"?32:10,len=R*secs,b=c.createBuffer(2,len,R);
+ for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let br=0,p0=0,p1=0,p2=0,lp=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1,t=i/R;
+   if(kind==="calm"){ // warm drone: A2+E3+A3, slow breathing swell (8s), slight stereo detune
+    const dt=ch?0.35:0,br=.75+.25*Math.sin(t*Math.PI*2/8);
+    d[i]=br*(.10*Math.sin(2*Math.PI*(110+dt)*t)+.06*Math.sin(2*Math.PI*(164.8+dt)*t)+.04*Math.sin(2*Math.PI*(220-dt)*t)+.015*Math.sin(2*Math.PI*(329.6+dt)*t))}
+   else if(kind==="ocean"){br=(br+.02*w)/1.02;
+    const ph=(t%10)/10,env=ph<.55?Math.pow(ph/.55,2):Math.exp(-(ph-.55)*6);   // swell then crash, every 10s
+    lp+=(0.03+0.25*env)*(br*3.5+w*.25*env-lp);d[i]=lp*(0.25+1.1*env)}
+   else{ // rain: soft hiss + many droplets
+    p0=.99765*p0+w*.099;p1=.963*p1+w*.2965;p2=.57*p2+w*1.0526;const pink=(p0+p1+p2+w*.1848)*.11;
+    lp+=0.5*(pink-lp);d[i]=(pink-lp)*1.4}}
+  if(kind==="calm"){ // soft singing bowl every 16s
+   for(const at of [1,17]){const s0=at*R,f0=ch?220.6:220;const parts=[[1,.18,9],[2.76,.07,5],[5.4,.03,3],[8.9,.012,2]];
+    for(let j=0;s0+j<len&&j<R*15;j++){const tt=j/R,att=1-Math.exp(-tt/.02);let v=0;
+     for(const[m,a,dc]of parts)v+=a*Math.exp(-tt/dc)*Math.sin(2*Math.PI*f0*m*tt)*(1+.03*Math.sin(2*Math.PI*4*tt));
+     d[s0+j]+=v*att}}}
+  if(kind==="rain"){for(let k=0;k<secs*45;k++){const at=Math.floor(Math.random()*len),amp=.15+Math.random()*.35,dec=R*(.004+Math.random()*.01);
+    for(let j=0;j<dec*5&&at+j<len;j++)d[at+j]+=amp*Math.exp(-j/dec)*(Math.random()*2-1)}}
+  // smooth loop seam
+  const fade=Math.floor(R*.5);for(let i=0;i<fade;i++){const x=i/fade;d[len-fade+i]=d[len-fade+i]*(1-x)+d[i]*x}}
+ const s=c.createBufferSource();s.buffer=b;s.loop=true;s.loopEnd=secs-.5;mg=c.createGain();mg.gain.value=0;
+ mg.gain.linearRampToValueAtTime(kind==="rain"?.9:kind==="ocean"?.95:.8,c.currentTime+1.2);
+ s.connect(mg).connect(c.destination);s.start();return s}
+document.querySelectorAll(".snd").forEach(b=>b.onclick=()=>{if(src){try{src.stop()}catch(e){}src=null}
  document.querySelectorAll(".snd").forEach(x=>x.classList.remove("on"));if(b.dataset.s!=="off"){src=noise(b.dataset.s);b.classList.add("on")}});
 
 }catch(e){}

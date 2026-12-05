@@ -51,11 +51,7 @@
       <div class="date" id="date"></div>
       <div class="hello" id="hello"></div>
     </div>
-    <div class="focus">
-      <div class="timer" id="timer">25:00</div>
-      <button class="btn" id="start">Start focus</button>
-      <button class="btn ghost" id="reset" title="Reset">↺</button>
-    </div>
+
   </div>
   <div class="grid">
     <div class="card">
@@ -102,7 +98,7 @@ function tick(){
   const t=n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).split(" ");
   $("clock").innerHTML=t[0]+"<small>"+(t[1]||"")+"</small>";
   const dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate(), left=dim-n.getDate();
-  $("week").textContent="Week "+isoWeek(n)+" · "+left+" days left";
+  const wy=isoWeek(new Date(n.getFullYear(),11,28));$("week").textContent="Week "+isoWeek(n)+" of "+wy;
   const day=(h*60+n.getMinutes())/1440;
   const wd=(n.getDay()+6)%7, week=(wd+day)/7;
   const ys=new Date(n.getFullYear(),0,1), ye=new Date(n.getFullYear()+1,0,1), year=(n-ys)/(ye-ys);
@@ -114,14 +110,6 @@ function tick(){
   $("rt").textContent=r[0]; $("rx").textContent=r[1];
 }
 tick(); setInterval(tick,15000);
-let secs=1500, run=null;
-const show=()=>{$("timer").textContent=String(Math.floor(secs/60)).padStart(2,"0")+":"+String(secs%60).padStart(2,"0")};
-$("start").onclick=()=>{
-  if(run){clearInterval(run);run=null;$("start").textContent="Resume";return}
-  $("start").textContent="Pause";
-  run=setInterval(()=>{secs--;show();if(secs<=0){clearInterval(run);run=null;secs=1500;show();$("start").textContent="Start focus";$("timer").textContent="Done ✓"}},1000);
-};
-$("reset").onclick=()=>{clearInterval(run);run=null;secs=1500;show();$("start").textContent="Start focus"};
 </script>
 
 <style>

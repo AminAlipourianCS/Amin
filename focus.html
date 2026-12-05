@@ -147,5 +147,24 @@ let tm=120,tmRun=null;const tmShow=()=>{$("tmT").textContent=Math.floor(tm/60)+"
 $("tmGo").onclick=()=>{clearInterval(tmRun);tm=120;tmShow();tmRun=setInterval(()=>{tm--;tmShow();if(tm<=0){clearInterval(tmRun);$("tmT").textContent="✓";bell()}},1000)};
 
 }catch(e){}</script>
+
+<style>
+@media (max-width:500px){ .wd{display:none} .lead{display:none} }
+html,body{overflow:hidden}
+</style>
+<script>
+/* fit: only shrinks when the content is taller than the embed box (phones). Desktop/iPad stay 100%. */
+(function(){
+  function fit(){
+    var b=document.body; b.style.zoom=1;
+    var need=document.documentElement.scrollHeight, have=window.innerHeight;
+    var z = need>have+2 ? Math.max(0.45, have/need) : 1;
+    b.style.zoom=z;
+  }
+  window.addEventListener('load',fit); window.addEventListener('resize',fit);
+  document.addEventListener('click',function(){setTimeout(fit,50)});
+  setTimeout(fit,200); setTimeout(fit,1000);
+})();
+</script>
 </body>
 </html>

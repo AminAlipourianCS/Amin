@@ -125,21 +125,47 @@ $("reset").onclick=()=>{clearInterval(run);run=null;secs=1500;show();$("start").
 </script>
 
 <style>
-@media (max-width:500px){ .wd{display:none} .lead{display:none} }
 html,body{overflow:hidden}
+/* PHONE ONLY (<=600px). Laptop + iPad untouched. */
+@media (max-width:600px){
+  html,body{overflow:hidden}
+  .wrap{padding:12px;border-radius:14px;margin:2px}
+  .top{flex-direction:row;align-items:center;gap:8px;margin-bottom:10px}
+  .date{font-size:11px;margin-bottom:2px}
+  .hello{font-size:17px}
+  .focus{gap:6px;padding:4px 4px 4px 10px;border-radius:10px}
+  .timer{font-size:16px;min-width:48px}
+  .btn{padding:6px 9px;font-size:11px}
+  .btn.ghost{padding:6px 4px}
+  .grid{grid-template-columns:1fr 1.25fr 1fr;gap:8px}
+  .card{min-height:0;padding:10px;border-radius:11px}
+  .card.reminder{display:none}
+  .label{font-size:9px;margin-bottom:6px;letter-spacing:1px}
+  .big{font-size:26px}
+  .big small{font-size:11px}
+  .sub{font-size:10px;margin-top:6px}
+  .row{font-size:10px;margin-top:2px}
+  .bar{height:4px;margin:3px 0 2px}
+}
 </style>
 <script>
-/* fit: only shrinks when the content is taller than the embed box (phones). Desktop/iPad stay 100%. */
+/* phone fit: scales by WIDTH (Notion's phone embed keeps the laptop shape), never by innerHeight */
 (function(){
   function fit(){
-    var b=document.body; b.style.zoom=1;
-    var need=document.documentElement.scrollHeight, have=window.innerHeight;
-    var z = need>have+2 ? Math.max(0.45, have/need) : 1;
-    b.style.zoom=z;
+    var b=document.body, w=window.innerWidth;
+    if(w>600){ /* laptop + iPad: exactly the previous behaviour */
+      b.style.zoom=1;
+      var nd=document.documentElement.scrollHeight, hv=window.innerHeight;
+      b.style.zoom = nd>hv+2 ? Math.max(0.45, hv/nd) : 1;
+      return;
+    }
+    b.style.zoom=1;
+    var need=b.scrollHeight, allow=w*0.50;
+    b.style.zoom = need>allow ? Math.max(0.55, allow/need) : 1;
   }
   window.addEventListener('load',fit); window.addEventListener('resize',fit);
   document.addEventListener('click',function(){setTimeout(fit,50)});
-  setTimeout(fit,200); setTimeout(fit,1000);
+  setTimeout(fit,100); setTimeout(fit,200); setTimeout(fit,800); setTimeout(fit,1000);
 })();
 </script>
 </body>

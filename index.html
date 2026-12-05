@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home header</title>
+<style>
+  :root{
+    --bg:#191919; --panel:#202020; --card:#2a2a2a; --line:#333;
+    --text:#f1f1ef; --muted:#9b9a97; --yellow:#f5c542; --blue:#5aa0e6; --green:#4dc0a0;
+    --amber-bg:#2e2716; --amber-line:#5a4a1e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{background:var(--panel);border-radius:18px;padding:22px 22px 20px;margin:4px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
+  .date{color:var(--yellow);font-size:13px;font-weight:600;margin-bottom:4px}
+  .hello{font-size:30px;font-weight:700;letter-spacing:-.5px}
+  .focus{display:flex;align-items:center;gap:12px;border:1px solid var(--amber-line);background:#231e12;border-radius:12px;padding:8px 8px 8px 16px}
+  .timer{font-size:24px;font-weight:700;color:var(--yellow);font-variant-numeric:tabular-nums;min-width:74px}
+  .btn{background:var(--yellow);color:#1a1a1a;border:0;border-radius:8px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--muted);padding:8px 6px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .card{background:var(--card);border-radius:14px;padding:16px 18px;min-height:150px}
+  .label{font-size:11px;letter-spacing:1.2px;color:var(--muted);font-weight:600;margin-bottom:10px}
+  .big{font-size:44px;font-weight:700;letter-spacing:-1px;line-height:1}
+  .big small{font-size:16px;color:var(--muted);font-weight:600;margin-left:2px}
+  .sub{color:var(--muted);font-size:13px;margin-top:12px}
+  .row{display:flex;justify-content:space-between;font-size:13px;margin-top:6px}
+  .row span:last-child{font-variant-numeric:tabular-nums}
+  .bar{height:5px;background:#3a3a3a;border-radius:3px;margin:6px 0 4px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:3px}
+  .reminder{background:var(--amber-bg)}
+  .reminder .label{color:var(--yellow)}
+  .rem-title{font-size:18px;font-weight:700;margin-bottom:8px}
+  .rem-text{color:#d9b85a;font-size:13px;line-height:1.4}
+  @media (max-width:760px){
+    .wrap{padding:16px}
+    .top{flex-direction:column;align-items:flex-start}
+    .hello{font-size:24px}
+    .grid{grid-template-columns:1fr 1fr;gap:10px}
+    .card{min-height:120px;padding:14px}
+    .big{font-size:34px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="date" id="date"></div>
+      <div class="hello" id="hello"></div>
+    </div>
+    <div class="focus">
+      <div class="timer" id="timer">25:00</div>
+      <button class="btn" id="start">Start focus</button>
+      <button class="btn ghost" id="reset" title="Reset">↺</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="label">NOW</div>
+      <div class="big" id="clock"></div>
+      <div class="sub" id="week"></div>
+    </div>
+    <div class="card">
+      <div class="label">PROGRESS</div>
+      <div class="row"><span>Day</span><span id="dp" style="color:var(--yellow)"></span></div>
+      <div class="bar"><i id="db" style="background:var(--yellow)"></i></div>
+      <div class="row"><span>Week</span><span id="wp" style="color:var(--blue)"></span></div>
+      <div class="bar"><i id="wb" style="background:var(--blue)"></i></div>
+      <div class="row"><span>Year</span><span id="yp" style="color:var(--green)"></span></div>
+      <div class="bar"><i id="yb" style="background:var(--green)"></i></div>
+    </div>
+    <div class="card">
+      <div class="label" id="mname"></div>
+      <div class="big" id="mp"></div>
+      <div class="sub" id="mleft"></div>
+    </div>
+    <div class="card reminder">
+      <div class="label">REMINDER</div>
+      <div class="rem-title" id="rt"></div>
+      <div class="rem-text" id="rx"></div>
+    </div>
+  </div>
+</div>
+<script>
+const R=[
+  ["Don’t wait.","A new line from your own ideas every day"],
+  ["Small days count.","Minimum still counts. Never miss twice."],
+  ["Only 3.","Pick your Top 3. Everything else is a bonus."],
+  ["Done is done.","No guilt about the rest."],
+  ["Start ugly.","Perfect comes after the first version."]
+];
+const $=id=>document.getElementById(id);
+const pct=x=>Math.max(0,Math.min(100,Math.round(x*100)));
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+function tick(){
+  const n=new Date(), h=n.getHours();
+  $("date").textContent=n.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+  $("hello").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+", Amin";
+  const t=n.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).split(" ");
+  $("clock").innerHTML=t[0]+"<small>"+(t[1]||"")+"</small>";
+  const dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate(), left=dim-n.getDate();
+  $("week").textContent="Week "+isoWeek(n)+" · "+left+" days left";
+  const day=(h*60+n.getMinutes())/1440;
+  const wd=(n.getDay()+6)%7, week=(wd+day)/7;
+  const ys=new Date(n.getFullYear(),0,1), ye=new Date(n.getFullYear()+1,0,1), year=(n-ys)/(ye-ys);
+  [["dp","db",day],["wp","wb",week],["yp","yb",year]].forEach(([a,b,v])=>{$(a).textContent=pct(v)+"%";$(b).style.width=pct(v)+"%"});
+  $("mname").textContent=n.toLocaleDateString("en-US",{month:"long"}).toUpperCase();
+  $("mp").textContent=pct((n.getDate()-1+day)/dim)+"%";
+  $("mleft").textContent=left+" days left this month";
+  const r=R[(n.getFullYear()*400+n.getMonth()*31+n.getDate())%R.length];
+  $("rt").textContent=r[0]; $("rx").textContent=r[1];
+}
+tick(); setInterval(tick,15000);
+let secs=1500, run=null;
+const show=()=>{$("timer").textContent=String(Math.floor(secs/60)).padStart(2,"0")+":"+String(secs%60).padStart(2,"0")};
+$("start").onclick=()=>{
+  if(run){clearInterval(run);run=null;$("start").textContent="Resume";return}
+  $("start").textContent="Pause";
+  run=setInterval(()=>{secs--;show();if(secs<=0){clearInterval(run);run=null;secs=1500;show();$("start").textContent="Start focus";$("timer").textContent="Done ✓"}},1000);
+};
+$("reset").onclick=()=>{clearInterval(run);run=null;secs=1500;show();$("start").textContent="Start focus"};
+</script>
+</body>
+</html>

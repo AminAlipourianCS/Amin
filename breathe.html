@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>breathe</title>
+<style>
+:root{--bg:#191919;--panel:#202020;--card:#2a2a2a;--line:#383838;--text:#f1f1ef;--muted:#9b9a97;
+--yellow:#f5c542;--blue:#5aa0e6;--green:#4dc0a0;--pink:#e255a1;--purple:#9a6dd7;--orange:#e8923a;--red:#e06c6c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;padding:4px;-webkit-font-smoothing:antialiased}
+h1{font-size:26px;margin-bottom:4px}
+.lead{color:var(--muted);margin-bottom:26px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:22px}
+.w{background:var(--panel);border-radius:18px;padding:20px;position:relative}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;padding:4px 9px;border-radius:6px;margin-bottom:6px}
+.wt{font-size:18px;font-weight:700;margin-bottom:2px}
+.wd{color:var(--muted);font-size:13px;margin-bottom:16px;line-height:1.4}
+.btn{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer}
+.btn.on{background:var(--yellow);color:#1a1a1a;border-color:var(--yellow)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.big{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+/* focus */
+.dots span{display:inline-block;width:10px;height:10px;border-radius:50%;background:#444;margin-right:6px}
+.dots span.f{background:var(--yellow)}
+/* frog */
+.frog{display:flex;gap:12px;align-items:center;background:#1f2a1f;border:1px solid #2f4a2f;border-radius:12px;padding:14px}
+.frog input{flex:1;background:transparent;border:0;color:var(--text);font-size:16px;font-weight:600;outline:none}
+.frog.done input{text-decoration:line-through;color:var(--muted)}
+.check{width:26px;height:26px;border-radius:7px;border:2px solid var(--green);cursor:pointer;display:grid;place-items:center;font-weight:800;color:#111}
+.frog.done .check{background:var(--green)}
+/* ritual */
+.step{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--card);margin-bottom:8px;cursor:pointer;transition:.2s}
+.step .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#111}
+.step.ok{opacity:.55}.step.ok .t{text-decoration:line-through}
+.bar{height:6px;background:#3a3a3a;border-radius:3px;overflow:hidden;margin:10px 0 14px}.bar i{display:block;height:100%;background:var(--yellow);transition:width .3s}
+/* breath */
+.breath{display:grid;place-items:center;height:210px}
+.circle{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#4dc0a0aa,#4dc0a022);transition:transform 4s ease-in-out;display:grid;place-items:center;font-weight:700}
+/* year dots */
+.year{display:grid;grid-template-columns:repeat(27,1fr);gap:3px}
+.year i{aspect-ratio:1;border-radius:2px;background:#333}
+.year i.p{background:var(--green)}.year i.t{background:var(--yellow)}
+/* teleprompter */
+.tp{height:190px;overflow:hidden;background:#000;border-radius:12px;position:relative;padding:0 18px}
+.tp .txt{position:absolute;left:18px;right:18px;top:190px;font-size:26px;line-height:1.5;font-weight:600;direction:rtl;text-align:right}
+.tp::after{content:"";position:absolute;left:0;right:0;top:80px;height:44px;border-top:1px solid #f5c54255;border-bottom:1px solid #f5c54255;pointer-events:none}
+textarea{width:100%;height:70px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;direction:rtl;margin-bottom:10px;resize:none}
+/* spark */
+.spark{font-size:20px;font-weight:700;line-height:1.4;min-height:84px;background:linear-gradient(135deg,#3a1d33,#2a2140);border-radius:12px;padding:16px;margin-bottom:12px}
+/* review */
+.cd{display:flex;gap:10px;margin-bottom:12px}
+.cd div{flex:1;background:var(--card);border-radius:10px;padding:10px;text-align:center}
+.cd b{font-size:28px;display:block}.cd small{color:var(--muted);font-size:11px}
+.prompt{background:#1d2633;border-radius:10px;padding:14px;font-size:15px;line-height:1.45}
+@media(max-width:560px){body{padding:14px}.grid{grid-template-columns:1fr}.big{font-size:44px}}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="wt">🧘 Breathe</div>
+  <div class="wd">Box breathing (4-4-4-4) with a moving circle. Pick 2 / 5 / 15 min; a soft bell plays at the end. 2 min is your Minimum version.</div>
+  <div class="breath"><div class="circle" id="bC">Ready</div></div>
+  <div class="row" style="justify-content:center"><button class="btn bm" data-m="2">2 min</button><button class="btn bm" data-m="5">5 min</button><button class="btn bm" data-m="15">15 min</button><span id="bT" style="color:var(--muted);font-size:13px;margin-left:8px"></span></div>
+</div>
+<script>
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,"0");
+let AC; const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
+function bell(){const c=ac(),o=c.createOscillator(),g=c.createGain();o.frequency.value=660;o.type="sine";g.gain.setValueAtTime(.35,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+2.5);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+2.6)}
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const today=new Date().toDateString();
+
+try{/* focus */
+let fS=1500,fRun=null,fWork=true,fRound=0;
+const fShow=()=>{$("fT").textContent=pad(Math.floor(fS/60))+":"+pad(fS%60);[...$("fD").children].forEach((d,i)=>d.className=i<fRound?"f":"")};
+$("fGo").onclick=()=>{if(fRun){clearInterval(fRun);fRun=null;$("fGo").textContent="Resume";return}$("fGo").textContent="Pause";
+ fRun=setInterval(()=>{fS--;if(fS<0){bell();if(fWork){fRound++;fWork=false;fS=fRound%4===0?900:300}else{fWork=true;fS=1500;if(fRound>=4)fRound=0}}fShow()},1000)};
+$("fRe").onclick=()=>{clearInterval(fRun);fRun=null;fS=1500;fWork=true;fRound=0;$("fGo").textContent="Start";fShow()};fShow();
+let src=null,lfo=null;
+function noise(kind){const c=ac(),len=c.sampleRate*4,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let last=0;
+ for(let i=0;i<len;i++){const w=Math.random()*2-1;if(kind==="brown"){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w*.4}
+ const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();const g=c.createGain();g.gain.value=.5;
+ if(kind==="rain"){f.type="highpass";f.frequency.value=900}else if(kind==="ocean"){f.type="lowpass";f.frequency.value=500;
+  lfo=c.createOscillator();lfo.frequency.value=.12;const lg=c.createGain();lg.gain.value=.4;lfo.connect(lg).connect(g.gain);lfo.start()}else{f.type="lowpass";f.frequency.value=1200}
+ s.connect(f).connect(g).connect(c.destination);s.start();return s}
+document.querySelectorAll(".snd").forEach(b=>b.onclick=()=>{if(src){src.stop();src=null}if(lfo){lfo.stop();lfo=null}
+ document.querySelectorAll(".snd").forEach(x=>x.classList.remove("on"));if(b.dataset.s!=="off"){src=noise(b.dataset.s);b.classList.add("on")}});
+
+}catch(e){}
+try{/* frog */
+if(store.get("frogDay")===today){$("frogIn").value=store.get("frogTxt")||"";if(store.get("frogDone")==="1")setFrog(true,false)}
+function setFrog(d,party){$("frog").classList.toggle("done",d);$("frogC").textContent=d?"✓":"";$("frogMsg").textContent=d?"🐸 Frog eaten. The rest of the day is easy mode.":"";store.set("frogDone",d?"1":"0");if(d&&party)bell()}
+$("frogIn").oninput=()=>{store.set("frogDay",today);store.set("frogTxt",$("frogIn").value)};
+$("frogC").onclick=()=>{store.set("frogDay",today);setFrog(!$("frog").classList.contains("done"),true)};
+
+}catch(e){}
+try{/* ritual */
+const steps=[["Water + 2 min breathing","#4dc0a0"],["Clear the inbox","#e8923a"],["Pick Top 3","#f5c542"],["Give them a time","#5aa0e6"],["Eat the frog first","#e255a1"]];
+let rDone=new Set(store.get("ritDay")===today?JSON.parse(store.get("rit")||"[]"):[]);
+function rDraw(){$("rL").innerHTML=steps.map((s,i)=>`<div class="step ${rDone.has(i)?"ok":""}" data-i="${i}"><div class="n" style="background:${s[1]}">${rDone.has(i)?"✓":i+1}</div><div class="t">${s[0]}</div></div>`).join("");
+ $("rB").style.width=(rDone.size/steps.length*100)+"%";document.querySelectorAll(".step").forEach(e=>e.onclick=()=>{const i=+e.dataset.i;rDone.has(i)?rDone.delete(i):rDone.add(i);store.set("ritDay",today);store.set("rit",JSON.stringify([...rDone]));if(rDone.size===steps.length)bell();rDraw()})}
+rDraw();
+
+}catch(e){}
+try{/* breath */
+let bRun=null,bEnd=0,ph=0;const phases=[["Inhale",1.9],["Hold",1.9],["Exhale",1],["Hold",1]];
+document.querySelectorAll(".bm").forEach(b=>b.onclick=()=>{clearInterval(bRun);bEnd=Date.now()+b.dataset.m*60000;ph=0;bStep();bRun=setInterval(()=>{const left=Math.max(0,bEnd-Date.now());$("bT").textContent=Math.floor(left/60000)+":"+pad(Math.floor(left%60000/1000));if(!left){clearInterval(bRun);$("bC").textContent="Done ✓";$("bC").style.transform="scale(1.4)";bell()}},1000);setTimeout(function loop(){if(Date.now()<bEnd){ph=(ph+1)%4;bStep();setTimeout(loop,4000)}},4000)});
+function bStep(){$("bC").textContent=phases[ph][0];$("bC").style.transform=`scale(${phases[ph][1]})`}
+
+}catch(e){}
+try{/* year */
+(function(){const n=new Date(),s=new Date(n.getFullYear(),0,1),doy=Math.floor((n-s)/864e5),tot=(new Date(n.getFullYear()+1,0,1)-s)/864e5;
+ $("yr").innerHTML=Array.from({length:tot},(_,i)=>`<i class="${i<doy?"p":i===doy?"t":""}"></i>`).join("");
+ $("yrL").textContent=`${doy} days gone · ${tot-doy} days left in ${n.getFullYear()}`})();
+
+}catch(e){}
+try{/* teleprompter */
+let tpY=190,tpRun=null,tpSec=0;
+const tpSet=()=>{$("tpT").textContent=$("tpIn").value;$("tpT").style.top=tpY+"px"};tpSet();$("tpIn").oninput=tpSet;
+$("tpGo").onclick=()=>{if(tpRun){clearInterval(tpRun);tpRun=null;$("tpGo").textContent="▶ Play";return}$("tpGo").textContent="❚❚ Pause";let t=0;
+ tpRun=setInterval(()=>{tpY-=$("tpS").value/25;$("tpT").style.top=tpY+"px";if(++t%20===0){tpSec++;$("tpC").textContent=tpSec+"s"+(tpSec<=3?" · HOOK":tpSec>=60?" · cut!":"")}},50)};
+$("tpRe").onclick=()=>{clearInterval(tpRun);tpRun=null;tpY=190;tpSec=0;$("tpC").textContent="0s";$("tpGo").textContent="▶ Play";tpSet()};
+
+}catch(e){}
+try{/* spark */
+const SP={yt:["What did immigration cost you that nobody talks about?","React to your first week in LA — then vs now","Test a myth Iranians believe about America","A day running Supply on Wheels, start to finish","Show the cheapest vs most expensive car on the lot","3 mistakes you made in your first year abroad"],
+reel:["POV: your mom calls while you're at the dealership 😂","Persian dad reacts to American prices","'Back home vs here' in 3 cuts","One word Iranians use for everything","Things only immigrants understand — part 1","Hook: 'Don't move to LA until you see this'"]};
+const pick=k=>{const a=k?SP[k]:[...SP.yt,...SP.reel];$("spT").textContent=a[Math.floor(Math.random()*a.length)]};
+$("spGo").onclick=()=>pick();document.querySelectorAll(".sp").forEach(b=>b.onclick=()=>pick(b.dataset.k));
+
+}catch(e){}
+try{/* review */
+const Q=["What was my biggest win this week?","What got stuck — and why, honestly?","What will I stop doing next week?","Which habit held, which one slipped?","If next week goes perfectly, what happened?","What am I avoiding?"];let qi=0;
+$("rq").textContent=Q[0];$("rqN").onclick=()=>{qi=(qi+1)%Q.length;$("rq").textContent=Q[qi]};
+function cd(){const n=new Date(),t=new Date(n);t.setDate(n.getDate()+((7-n.getDay())%7||7));t.setHours(18,0,0,0);if(n.getDay()===0&&n.getHours()<18)t.setDate(n.getDate());
+ const ms=t-n;$("cdD").textContent=Math.floor(ms/864e5);$("cdH").textContent=Math.floor(ms%864e5/36e5);$("cdM").textContent=Math.floor(ms%36e5/6e4)}cd();setInterval(cd,30000);
+
+}catch(e){}
+try{/* 2 min */
+let tm=120,tmRun=null;const tmShow=()=>{$("tmT").textContent=Math.floor(tm/60)+":"+pad(tm%60);$("tmR").setAttribute("stroke-dashoffset",352*(1-tm/120))};
+$("tmGo").onclick=()=>{clearInterval(tmRun);tm=120;tmShow();tmRun=setInterval(()=>{tm--;tmShow();if(tm<=0){clearInterval(tmRun);$("tmT").textContent="✓";bell()}},1000)};
+
+}catch(e){}</script>
+</body>
+</html>
